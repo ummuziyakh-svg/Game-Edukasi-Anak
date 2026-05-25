@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alat Berat Alfabet - Game Edukasi Balita</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS VARIABLES (Warna Pastel & Lembut) --- */
+        :root {
+            --bg-sky: #E3F2FD;
+            --bg-ground: #FFF9C4;
+            --primary-truck: #FFD54F; /* Kuning loader lembut */
+            --primary-dark: #FFB300;
+            --card-bg: #FFFFFF;
+            --text-main: #37474F;
+            --success-color: #81C784;
+            --bubble-blue: #4FC3F7;
+            --font-kids: 'Fredoka', sans-serif;
+        }
+
+        /* --- RESET & BASE STYLES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: var(--font-kids);
+            background: linear-gradient(to bottom, var(--bg-sky) 65%, var(--bg-ground) 35%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-main);
+            padding: 15px;
+        }
+
+        /* --- TOP BAR (Skor & Kontrol) --- */
+        .top-bar {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .score-container {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 8px 18px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border: 3px solid #FFF;
+        }
+
+        .star-icon {
+            font-size: 1.6rem;
+            animation: pulse 2s infinite;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 3px solid #FFF;
+            background: rgba(255, 255, 255, 0.85);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .btn-circle:active {
+            transform: scale(0.9);
+        }
+
+        /* --- MAIN AREA (Pertanyaan Huruf) --- */
+        .game-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .target-box {
+            background: var(--card-bg);
+            width: 140px;
+            height: 140px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.5rem;
+            font-weight: 600;
+            color: var(--bubble-blue);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            border: 6px solid #FFF;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .target-box:active {
+            transform: scale(0.95);
+        }
+
+        /* Tombol audio kecil menempel pada target */
+        .audio-hint-btn {
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            background: var(--primary-truck);
+            border: 3px solid #FFF;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* --- PILIHAN JAWABAN --- */
+        .choices-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .choice-card {
+            background: var(--card-bg);
+            flex: 1;
+            aspect-ratio: 1;
+            max-width: 110px;
+            border-radius: 25px;
+            border: 5px solid #FFF;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            font-size: 3.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s;
+        }
+
+        /* --- AREA DEKORASI & ANIMASI (Karakter Alat Berat) --- */
+        .construction-landscape {
+            width: 100%;
+            max-width: 600px;
+            height: 120px;
+            position: relative;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding-bottom: 5px;
+        }
+
+        /* Karakter Utama: Loader Lucu */
+        .loader-character {
+            width: 110px;
+            position: relative;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Menggambar Loader Menggunakan CSS Murni agar Ringan */
+        .loader-body {
+            background: var(--primary-truck);
+            height: 50px;
+            border-radius: 15px 20px 8px 8px;
+            position: relative;
+            border: 3px solid #555;
+        }
+
+        .loader-cabin {
+            background: #E0F7FA;
+            border: 3px solid #555;
+            width: 45px;
+            height: 35px;
+            position: absolute;
+            top: -33px;
+            left: 15px;
+            border-radius: 10px 15px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Mata Lucu di Kabin */
+        .loader-eyes {
+            display: flex;
+            gap: 6px;
+        }
+        .eye {
+            width: 8px;
+            height: 8px;
+            background: #000;
+            border-radius: 50%;
+            position: relative;
+        }
+        .eye::after {
+            content: '';
+            width: 3px;
+            height: 3px;
+            background: #FFF;
+            position: absolute;
+            top: 1px;
+            left: 1px;
+            border-radius: 50%;
+        }
+
+        .loader-wheel {
+            background: #37474F;
+            border: 3px solid #FFF;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -10px;
+        }
+        .wheel-left { left: 10px; }
+        .wheel-right { right: 10px; }
+
+        /* Sekop Loader di Depan */
+        .loader-arm {
+            background: #90A4AE;
+            width: 25px;
+            height: 8px;
+            position: absolute;
+            right: -20px;
+            bottom: 12px;
+            transform: rotate(-10px);
+            border-radius: 4px;
+        }
+        .loader-bucket {
+            background: #78909C;
+            width: 25px;
+            height: 30px;
+            position: absolute;
+            right: -38px;
+            bottom: 5px;
+            border-radius: 0 0 15px 5px;
+            transform-origin: bottom left;
+            transition: transform 0.4s ease;
+        }
+
+        /* Dump Truck Dekorasi */
+        .dump-truck {
+            width: 90px;
+            opacity: 0.8.5;
+        }
+        .truck-body {
+            background: #FF7043;
+            height: 40px;
+            border-radius: 5px 15px 5px 5px;
+            position: relative;
+            border: 3px solid #555;
+        }
+        .truck-bed {
+            background: #AB47BC;
+            width: 50px;
+            height: 30px;
+            position: absolute;
+            top: -20px;
+            left: -5px;
+            border-radius: 5px;
+            border: 3px solid #555;
+            transform-origin: bottom right;
+            transition: transform 0.5s;
+        }
+
+        /* --- SELEBRASI & KONDISI JAWABAN --- */
+        .celebration-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .celebration-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .celebration-text {
+            font-size: 4rem;
+            color: #FF5722;
+            text-shadow: 3px 3px 0 #FFF;
+            font-weight: 600;
+            transform: scale(0.5);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .celebration-overlay.active .celebration-text {
+            transform: scale(1);
+            animation: bounce 1s infinite alternate;
+        }
+
+        /* Partikel Bintang Jatuh */
+        .star-particle {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+            animation: fall 1.5s forwards ease-in;
+        }
+
+        /* --- ANIMASI (CSS ANIMATIONS) --- */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-20px) scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-50px) translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) translateX(50px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Trigger Kelas Animasi via JS */
+        .wrong-shake {
+            animation: shake 0.4s ease-in-out;
+            background-color: #FFCDD2 !important;
+        }
+
+        .correct-pop {
+            background-color: var(--success-color) !important;
+            color: white !important;
+            transform: scale(1.1);
+        }
+
+        .loader-happy {
+            animation: bounce 0.4s infinite alternate;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="score-container">
+            <span class="star-icon">⭐</span>
+            <span id="score-text">0</span>
+        </div>
+        <div class="control-buttons">
+            <button class="btn-circle" id="mute-btn" title="Matikan Suara">🔊</button>
+            <button class="btn-circle" id="fullscreen-btn" title="Layar Penuh">📺</button>
+        </div>
+    </div>
+
+    <div class="game-main">
+        <div style="font-size: 1.4rem; font-weight: 600; text-align: center; background: rgba(255,255,255,0.5); padding: 5px 15px; border-radius: 20px;">
+            Pilih Huruf:
+        </div>
+
+        <div class="target-box" id="target-letter-box">
+            <span id="target-text">A</span>
+            <div class="audio-hint-btn">📢</div>
+        </div>
+
+        <div class="choices-container" id="choices-box">
+            <div class="choice-card">A</div>
+            <div class="choice-card">B</div>
+            <div class="choice-card">C</div>
+        </div>
+    </div>
+
+    <div class="construction-landscape">
+        <div class="dump-truck">
+            <div class="truck-bed" id="truck-bed"></div>
+            <div class="truck-body">
+                <div class="loader-wheel wheel-left"></div>
+                <div class="loader-wheel wheel-right"></div>
+            </div>
+        </div>
+
+        <div class="loader-character" id="loader-char">
+            <div class="loader-cabin">
+                <div class="loader-eyes">
+                    <div class="eye"></div>
+                    <div class="eye"></div>
+                </div>
+            </div>
+            <div class="loader-body">
+                <div class="loader-arm"></div>
+                <div class="loader-bucket" id="loader-bucket"></div>
+                <div class="loader-wheel wheel-left"></div>
+                <div class="loader-wheel wheel-right"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="celebration-overlay" id="celebration-screen">
+        <div class="celebration-text" id="celebration-msg">Hebat! ⭐</div>
+    </div>
+
+    <script>
+        // --- GAME STATE ---
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        let currentTarget = '';
+        let score = 0;
+        let isMuted = false;
+        let canClick = true;
+
+        // --- DOM ELEMENTS ---
+        const targetText = document.getElementById('target-text');
+        const targetLetterBox = document.getElementById('target-letter-box');
+        const choicesBox = document.getElementById('choices-box');
+        const scoreText = document.getElementById('score-text');
+        const muteBtn = document.getElementById('mute-btn');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const celebrationScreen = document.getElementById('celebration-screen');
+        const celebrationMsg = document.getElementById('celebration-msg');
+        const loaderChar = document.getElementById('loader-char');
+        const loaderBucket = document.getElementById('loader-bucket');
+        const truckBed = document.getElementById('truck-bed');
+
+        // --- DAFTAR PUJIAN JAWABAN BENAR ---
+        const praises = ['Hebat!', 'Pintar!', 'Luar Biasa!', 'Keren!', 'Betul!'];
+
+        // --- WEB AUDIO API (Sintesis Suara Efek Ramah Anak) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (isMuted) return;
+            
+            // Resume konteks jika ditangguhkan browser
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                // Suara koin ceria naik ting-ting
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                // Suara meluncur turun lembut Boing~
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+                osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.25);
+            } else if (type === 'pop') {
+                // Suara gelembung letup kecil saat klik biasa
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            }
+        }
+
+        // --- TEXT TO SPEECH (Membacakan Huruf & Kata) ---
+        function speakText(text) {
+            if (isMuted) return;
+            // Batalkan pembacaan tertunda agar tidak tumpang tindih
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'id-ID'; // Menggunakan pengaturan Bahasa Indonesia
+            utterance.rate = 0.8;    // Dibacakan sedikit lambat agar jelas bagi balita
+            utterance.pitch = 1.3;   // Nada agak tinggi supaya terdengar ceria/ramah anak
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // --- FUNGSI UTAMA GENERATE SOAL ---
+        function generateQuestion() {
+            canClick = true;
+            
+            // Ambil 1 huruf acak sebagai target
+            const randomIndex = Math.floor(Math.random() * alphabet.length);
+            currentTarget = alphabet[randomIndex];
+            targetText.textContent = currentTarget;
+
+            // Buat 3 pilihan (1 benar, 2 salah acak)
+            let choices = [currentTarget];
+            while (choices.length < 3) {
+                const randomChoice = alphabet[Math.floor(Math.random() * alphabet.length)];
+                if (!choices.includes(randomChoice)) {
+                    choices.push(randomChoice);
+                }
+            }
+
+            // Acak urutan kartu pilihan
+            choices.sort(() => Math.random() - 0.5);
+
+            // Tampilkan pilihan ke dalam DOM kartu besar
+            choicesBox.innerHTML = '';
+            choices.forEach(letter => {
+                const card = document.createElement('div');
+                card.className = 'choice-card';
+                card.textContent = letter;
+                
+                // Event handling untuk sentuhan ramah perangkat mobile
+                card.addEventListener('click', () => handleChoice(card, letter));
+                choicesBox.appendChild(card);
+            });
+
+            // Otomatis bacakan huruf baru
+            setTimeout(() => {
+                speakText(`Yang mana huruf... ${currentTarget}`);
+            }, 300);
+        }
+
+        // --- VALIDASI PILIHAN JAWABAN ---
+        function handleChoice(cardElement, selectedLetter) {
+            if (!canClick) return;
+
+            if (selectedLetter === currentTarget) {
+                // JAWABAN BENAR
+                canClick = false;
+                score += 1;
+                scoreText.textContent = score;
+
+                playSound('correct');
+                cardElement.classList.add('correct-pop');
+                
+                // Pilih kata pujian acak
+                const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+                celebrationMsg.textContent = `${randomPraise} ⭐`;
+
+                // Picu Animasi Alat Berat
+                triggerConstructionAnimations();
+
+                // Munculkan layar perayaan penuh bintang
+                setTimeout(() => {
+                    celebrationScreen.classList.add('active');
+                    speakText(`${randomPraise}! Ini huruf ${currentTarget}`);
+                    spawnStars();
+                }, 200);
+
+                // Otomatis tutup selebrasi dan lanjut soal berikutnya
+                setTimeout(() => {
+                    celebrationScreen.classList.remove('active');
+                    cardElement.classList.remove('correct-pop');
+                    resetConstructionAnimations();
+                    generateQuestion();
+                }, 2500);
+
+            } else {
+                // JAWABAN SALAH (Lembut, Tidak Menghukum)
+                canClick = false; // Kunci sebentar agar tidak spam klik
+                playSound('wrong');
+                cardElement.classList.add('wrong-shake');
+                
+                speakText("Coba lagi sayang");
+
+                // Kembalikan ke sedia kala agar anak bisa mencoba lagi tanpa stres
+                setTimeout(() => {
+                    cardElement.classList.remove('wrong-shake');
+                    canClick = true;
+                }, 600);
+            }
+        }
+
+        // --- ELEMEN ANIMASI ALAT BERAT ---
+        function triggerConstructionAnimations() {
+            // Loader meloncat gembira dan mengangkat sekop setinggi bintang
+            loaderChar.classList.add('loader-happy');
+            loaderBucket.style.transform = 'rotate(-40deg) translateY(-15px)';
+            
+            // Truk membuang bak muatannya seolah menjatuhkan bintang
+            truckBed.style.transform = 'rotate(-25deg)';
+        }
+
+        function resetConstructionAnimations() {
+            loaderChar.classList.remove('loader-happy');
+            loaderBucket.style.transform = 'rotate(0deg) translateY(0px)';
+            truckBed.style.transform = 'rotate(0deg)';
+        }
+
+        // --- GENERATOR EFEK BINTANG JATUH ---
+        function spawnStars() {
+            const colors = ['#FFEB3B', '#FF9800', '#FF5722', '#E91E63', '#00BCD4', '#4CAF50'];
+            for (let i = 0; i < 25; i++) {
+                const star = document.createElement('div');
+                star.className = 'star-particle';
+                star.textContent = '⭐';
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.top = '-20px';
+                star.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+                star.style.animationDelay = (Math.random() * 0.6) + 's';
+                star.style.color = colors[Math.floor(Math.random() * colors.length)];
+                
+                celebrationScreen.appendChild(star);
+                
+                // Bersihkan elemen setelah selesai animasi jatuh
+                star.addEventListener('animationend', () => star.remove());
+            }
+        }
+
+        // --- SISTEM KONTROL & EVENT LISTENER ---
+        
+        // Klik Kotak Utama untuk mengulangi bunyi petunjuk huruf
+        targetLetterBox.addEventListener('click', () => {
+            playSound('pop');
+            speakText(currentTarget);
+        });
+
+        // Tombol Mematikan / Mengaktifkan Audio
+        muteBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            muteBtn.textContent = isMuted ? '❌' : '🔊';
+            if (!isMuted) {
+                audioCtx.resume();
+                playSound('pop');
+            }
+        });
+
+        // Mode Fullscreen untuk menghindari anak tidak sengaja mengklik area luar browser
+        fullscreenBtn.addEventListener('click', () => {
+            playSound('pop');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    alert(`Tidak dapat masuk mode fullscreen: ${err.message}`);
+                });
+                fullscreenBtn.textContent = '📴';
+            } else {
+                document.exitFullscreen();
+                fullscreenBtn.textContent = '📺';
+            }
+        });
+
+        // Memulai Game Pertama Kali saat Browser Siap
+        window.addEventListener('DOMContentLoaded', () => {
+            generateQuestion();
+        });
+    </script>
+</body>
+</html>
